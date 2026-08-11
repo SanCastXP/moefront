@@ -1,0 +1,35 @@
+---
+interface Props {
+  submission: {
+    id: number;
+    email: string;
+    engaged_medias: string;
+    consumption_duration: string;
+    join_reason: string;
+    questions: string;
+    where_from: string;
+    submitted_at: string;
+  };
+}
+
+const { submission } = Astro.props;
+const date = new Date(submission.submitted_at).toLocaleDateString();
+---
+
+<div class="submission-card">
+  <div class="submission-header">
+    <span class="submission-topic">{submission.where_from}</span>
+    <div class="submission-meta">
+      <span class="submission-id">#{submission.id}</span>
+      <span class="submission-date">{date}</span>
+    </div>
+  </div>
+  <div class="submission-name">{submission.email}</div>
+  <a class="submission-email" href={`mailto:${submission.email}`}>{submission.email}</a>
+  <div class="submission-message">
+    <strong>Media:</strong> {submission.engaged_medias}<br />
+    <strong>Duration:</strong> {submission.consumption_duration}<br />
+    <strong>Reason:</strong> {submission.join_reason}
+    {submission.questions && (<><br /><strong>Questions:</strong> {submission.questions}</>)}
+  </div>
+</div>

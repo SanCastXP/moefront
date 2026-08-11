@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  activePage?: string;
+}
+
+const { title = 'MOEFRONT | A NEW FUTURE', activePage = '' } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+  <meta property="og:title" content="MOEFRONT" />
+  <meta property="og:description" content="A NEW FUTURE" />
+  <meta property="og:image" content="https://moefront.com/banner.webp" />
+  <meta name="theme-color" content="#1F3563" />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="/" style="text-decoration: none;">
+        <img src="/moefront-icon.png" alt="MoeFront logo" class="logo" />
+        <span class="site-title">MoeFront | A New Future</span>
+      </a>
+    </div>
+    <nav class="navbar-right">
+      <a href="/" class:list={[{ active: activePage === 'home' }]}>Home</a>
+      <a href="/action/" class:list={[{ active: activePage === 'action' }]}>Action</a>
+      <a href="/manifesto/" class:list={[{ active: activePage === 'manifesto' }]}>Manifesto</a>
+      <a href="/socials/" class:list={[{ active: activePage === 'socials' }]}>Socials & Materials</a>
+      <a href="/join/" class:list={[{ active: activePage === 'join' }]}>Join</a>
+    </nav>
+  </header>
+
+  <div id="content">
+    <slot />
+  </div>
+
+  <footer>
+    <p>Any poster that hasn't been posted on our socials and website has no relation with us</p>
+  </footer>
+</body>
+</html>

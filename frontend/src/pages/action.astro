@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import ContentBlock from '../components/ContentBlock.astro';
+import VideoGrid from '../components/VideoGrid.astro';
+
+const videoIds = [
+  'g_xWmKCYZ-w', 'iI1-MjWIN-Y', 'jQ6gPyYNgPo', 'uNMKDi02xo4',
+  'Ee439rxfiaM', '71bXPAIVwAE', '4uyUPa4V_8o', 'bT7CvWPKSek',
+  'dQbaJquz_jo', 'tg8Jahz6RM4', 'tR64Xn5syrw', 'IuJYgl14qsQ',
+];
+---
+
+<Base title="MOEFRONT | ACTION" activePage="action">
+  <h1 class="page-title">WHAT WE DO</h1>
+
+  <ContentBlock
+    heading="ACTIVISM | A VOICE FOR THE COMMON OTAKU"
+    body="Members take to the social media spaces with stickers, flyers, posters, banners, demonstrations, and more. Messages in the public space serve to promote Otaku culture, and combat anti-Otaku messaging."
+    imageUrl="meow.jpg"
+  />
+
+  <ContentBlock
+    heading="COMMUNITY | A CULTURE WITHIN A SUBCULTURE"
+    body="Discussion about anime, manga, light novels, visual novels and watch-togethers will assist communities in need of the Otaku ethics and encourage a new lifestyle of cultural service and social virtues."
+    imageUrl="konata.jpg"
+    reverse={true}
+  />
+
+  <ContentBlock
+    heading="FITNESS | A HEALTHY MIND IN A HEALTHY BODY"
+    body="Every man must lift their waifu, whether it be calisthenics, boxing, hiking, weightlifting, all contribute to the health of a proper Otaku. Remember, one waifu for laifu."
+    imageUrl="mugi.png"
+  />
+
+  <ContentBlock
+    heading="EDUCATION | A TRADITION OF REVOLUTION"
+    body="LNs, clubs, and a vast array of organizational projects allow members to develop new skills, study Otaku history, and put their ideas to the test in the public space."
+    imageUrl="idk.png"
+    reverse={true}
+  />
+
+  <VideoGrid videoIds={videoIds} />
+</Base>

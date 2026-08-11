@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ImageGrid from '../components/ImageGrid.astro';
+
+const posterItems = [
+  { href: '/moefrontpf-2.png', src: '/moefrontpf-2.png', alt: 'MoeFront PF 2' },
+  { href: '/moeloveandwaifus.png', src: '/moeloveandwaifus.png', alt: 'Moe Love and Waifus' },
+  { href: '/notgatekept.png', src: '/notgatekept.png', alt: 'Not Gatekept' },
+  { href: '/otakuculture.png', src: '/otakuculture.png', alt: 'Otaku Culture' },
+  { href: '/otakulove.png', src: '/otakulove.png', alt: 'Otaku Love' },
+  { href: '/screenshot-2026.png', src: '/screenshot-2026.png', alt: 'Screenshot' },
+  { href: '/strongwaifus.png', src: '/strongwaifus.png', alt: 'Strong Waifus Strong Otakus' },
+  { href: '/waifu-love.png', src: '/waifu-love.png', alt: 'Waifu Love' },
+  { href: '/widepower.png', src: '/widepower.png', alt: 'Widepower' },
+  { href: '/wideyuno.png', src: '/wideyuno.png', alt: 'Wideyuno' },
+  { href: '/5-1-1.png', src: '/5-1-1.png', alt: 'Poster 5' },
+  { href: '/10.png', src: '/10.png', alt: 'Poster 10' },
+  { href: '/13alt.png', src: '/13alt.png', alt: 'Poster 13 alt' },
+  { href: '/a-land-for-otakus.png', src: '/a-land-for-otakus.png', alt: 'A Land for Otakus' },
+  { href: '/fixobr1.png', src: '/fixobr1.png', alt: 'FiXoBr1' },
+  { href: '/flat-750x.png', src: '/flat-750x.png', alt: 'Flat 750x' },
+  { href: '/fromrivertosea.png', src: '/fromrivertosea.png', alt: 'From River to Sea' },
+  { href: '/moefront-motto.png', src: '/moefront-motto.png', alt: 'MoeFront Motto' },
+  { href: '/july4th.webp', src: '/july4th.webp', alt: 'July 4th' },
+  { href: '/16.webp', src: '/16.webp', alt: 'Poster 16' },
+  { href: '/wideminority.webp', src: '/wideminority.webp', alt: 'Wide Minority' },
+  { href: '/wideyuno-1.webp', src: '/wideyuno-1.webp', alt: 'Wideyuno 1' },
+  { href: '/embraceotakuculture.webp', src: '/embraceotakuculture.webp', alt: 'Embrace Otaku Culture' },
+  { href: '/18.webp', src: '/18.webp', alt: 'Poster 18' },
+  { href: '/19.webp', src: '/19.webp', alt: 'Poster 19' },
+  { href: '/moehypergamy.webp', src: '/moehypergamy.webp', alt: 'Moe Hypergamy' },
+  { href: '/foidsoverwaifus.webp', src: '/foidsoverwaifus.webp', alt: 'Foids Over Waifus' },
+  { href: '/nothingbeyondreach.jpg', src: '/nothingbeyondreach.jpg', alt: 'Nothing Beyond Reach' },
+];
+---
+
+<Base title="MOEFRONT | SOCIALS" activePage="socials">
+  <h1 class="page-title">SOCIALS & MATERIALS</h1>
+  <h2 class="section-heading"><a class="section-heading" href="https://x.com/moe_front">TWITTER/X</a></h2>
+  <SectionHeading heading="POSTERS" />
+  <ImageGrid items={posterItems} />
+</Base>

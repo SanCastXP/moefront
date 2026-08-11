@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import LoadingState from '../components/LoadingState.astro';
+---
+
+<Base title="MOEFRONT | POSTERS" activePage="">
+  <div class="submissions-page">
+    <h1>POSTERS</h1>
+    <p class="submissions-count" id="posters-count"></p>
+    <div id="posters-container">
+      <LoadingState />
+    </div>
+    <nav class="pagination" id="posters-pagination" style="display:none;">
+      <button id="prev-btn" class="pagination-btn" disabled>Previous</button>
+      <span id="page-info" class="page-info"></span>
+      <button id="next-btn" class="pagination-btn">Next</button>
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import { getPosters } from '../lib/api.js';
+
+  const PAGE_SIZE = 20;
+
+  function getPageFromURL() {
+    const params = new URL(window.location.href).searchParams;
+    const page = parseInt(params.get('page') || '1', 10);
+    return isNaN(page) || page < 1 ? 1 : page;
+  }
+
+  function updateURL(page) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('page', String(page));
+    window.history.pushState({}, '', url.toString());
+  }
+
+  async function loadPosters() {
+    const container = document.getElementById('posters-container');
+    const countEl = document.getElementById('posters-count');
+    const paginationEl = document.getElementById('posters-pagination');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const pageInfo = document.getElementById('page-info');
+    const currentPage = getPageFromURL();
+
+    container.innerHTML = '<div class="loading">Loading...</div>';
+    paginationEl.style.display = 'none';
+
+    try {
+      const data = await getPosters(currentPage);
+
+      // Handle both paginated ({ count, results }) and plain array responses
+      const posters = Array.isArray(data) ? data : (data.results || []);
+      const totalCount = Array.isArray(data) ? data.length : (data.count || 0);
+      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+      if (!posters.length) {
+        container.innerHTML = '<p class="no-submissions">No posters yet.</p>';
+        countEl.textContent = '';
+        return;
+      }
+
+      countEl.textContent = `${totalCount} poster${totalCount !== 1 ? 's' : ''}`;
+      container.innerHTML = '';
+      container.className = 'image-grid';
+
+      posters.forEach((poster) => {
+        const link = document.createElement('a');
+        link.href = poster.image || '#';
+        const img = document.createElement('img');
+        img.src = poster.image || '';
+        img.alt = poster.alt_text || 'Poster';
+        link.appendChild(img);
+        container.appendChild(link);
+      });
+
+      // Show pagination when more than one page exists
+      if (totalPages > 1) {
+        paginationEl.style.display = 'flex';
+        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+      }
+    } catch (err) {
+      container.innerHTML = `
+        <div class="error-state">
+          <p class="no-submissions">${escapeHtml(err.message)}</p>
+          <button id="retry-btn" class="retry-btn">Retry</button>
+        </div>
+      `;
+      document.getElementById('retry-btn').addEventListener('click', loadPosters);
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById('prev-btn').addEventListener('click', () => {
+    const page = getPageFromURL();
+    if (page > 1) {
+      updateURL(page - 1);
+      loadPosters();
+    }
+  });
+
+  document.getElementById('next-btn').addEventListener('click', () => {
+    const page = getPageFromURL();
+    updateURL(page + 1);
+    loadPosters();
+  });
+
+  loadPosters();
+</script>
