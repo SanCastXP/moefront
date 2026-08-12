@@ -1,10 +1,12 @@
 from django.urls import path
+from rest_framework.authtoken.views import obtain_auth_token
 from .views import (
     messages_view, bans_view, posters_view, applicants_view, remove_bans_view, purge_bans_view,
     remove_messages_view, remove_posters_view, purge_messages_view, remove_applicants_view, purge_applicants_view
     )
 
 urlpatterns = [
+    path('token/', obtain_auth_token, name='token'),
     path('messages/', messages_view, name='messages'),
     path('messages/remove/', remove_messages_view, name='remove_messages'),
     path('messages/purge/', purge_messages_view, name='purge_messages'),

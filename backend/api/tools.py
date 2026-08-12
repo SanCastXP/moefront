@@ -1,4 +1,5 @@
 from hashlib import sha256
+from typing import Any
 
 from django.db import transaction
 from ipware import get_client_ip
@@ -6,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_201_CREATED
 from django.conf import settings
+from django.core.cache import cache
 
 from .serializers import MessageSerializer, BanSerializer, PosterSerializer, ApplicantSerializer
 
@@ -62,4 +64,11 @@ def get_tripcode(value: str):
             if str(settings.TRIPCODE_BYPASS) in value:
                 return value.split('##')[1]
     return sha256(value.encode("ascii")).hexdigest()[:8] if value and len(value) > 0 else value
-    
+
+def is_cached(key: str) -> bool:
+    if cache.get(key) is not None:
+        return True
+    return False
+
+def cache_item(key: str, val: Any, time: float):
+    cache.set(key, val, time)

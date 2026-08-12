@@ -2,14 +2,16 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST
+from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST, HTTP_429_TOO_MANY_REQUESTS
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.pagination import PageNumberPagination
 from .serializers import MessageSerializer, BanSerializer, PosterSerializer, ApplicantSerializer
 from .models import Message, Ban, Poster, Applicant
-from .tools import create_message, create_ban, create_poster, create_applicant
+from .tools import create_message, create_ban, create_poster, create_applicant, is_cached, cache_item, fetch_ip
 
 # Create your views here.
+
+# this code looks ugly with all the repetitive functions but im lazy
 
 @api_view(["GET", "POST"])
 def messages_view(request: Request):
@@ -25,10 +27,14 @@ def messages_view(request: Request):
 
         return paginator.get_paginated_response(serializer.data)
     elif request.method == "POST":
-        return create_message(request)
+        ip = fetch_ip(request)
+        if not is_cached(ip):
+            cache_item(ip, True, 5)
+            return create_message(request)
+        return Response(data={"detail": "Please wait before sending another request."}, status=HTTP_429_TOO_MANY_REQUESTS)
 
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsAdminUser])
 def bans_view(request: Request):
     if request.method == "GET":
         bans = Ban.objects.all()
@@ -57,6 +63,7 @@ def posters_view(request: Request):
 
         return paginator.get_paginated_response(serializer.data)
     elif request.method == "POST":
+
         return create_poster(request)
 
 @api_view(["GET", "POST"])
@@ -74,7 +81,11 @@ def applicants_view(request: Request):
 
         return Response(serializer.data, status=HTTP_200_OK)
     elif request.method == "POST":
-        return create_applicant(request)
+        ip = fetch_ip(request)
+        if not is_cached(ip):
+            cache_item(ip, True, 10)
+            return create_applicant(request)
+        return Response(data={"detail": "Please wait before sending another request."}, status=HTTP_429_TOO_MANY_REQUESTS)
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated, IsAdminUser])
