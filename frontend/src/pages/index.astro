@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Banner from '../components/Banner.astro';
+import ContentBlock from '../components/ContentBlock.astro';
+---
+
+<Base title="MOEFRONT | HOMEPAGE" activePage="home">
+  <Banner />
+  <h1 class="page-title">RECLAIM YOUR LAND</h1>
+
+  <ContentBlock
+    heading="WAIFU"
+    body="<b>Recognition:</b> Otakus will fully recognize themselves as a people, not merely citizens or residents of a subculture, but a people bearing a unique cultural interest rooted in our heritage and waifus on this planet. Our people, born to this culture, of our cultural race, must reforge themselves as a new collective capable of asserting our right to cultural independence. WAIFUS of this culture, unique among all others, will be defended."
+    imageUrl="moefront-motto.webp"
+  />
+
+  <ContentBlock
+    heading="MOE"
+    body="<b>Revolution:</b> The revival of the Otaku spirit through MOE will guide the people towards their inalienable right to self determination on the course to fulfill their destiny. Anime, Manga and VNs will be unschackled from the normie rule. The corrupt and ineffective normgroid masses that subvert the cultural interests to favor normalcy are no longer legitimate to govern, and must face alteration or abolition. An unwavering resistance will meet all enemies of the subculture and the nation, both foreign and domestic. MOE will lead our people, otakus to victory through fueling our soul and spirit, paramount to our cause, that peace will be secured."
+    imageUrl="wideyuno.webp"
+    reverse={true}
+  />
+
+  <ContentBlock
+    heading="LOVE"
+    body="<b>Representation:</b> The faithful of the subculture will foster social, moral, and civilizational health, allowing people to prosper under the guidance of representative cultural spheres that ensure their existence and media. No placement of the private interest above that of the common good will stand unopposed as the barriers impeding the nation's will are overcome. Sovereignty will be pursued with the securing of the Otaku homeland against the invasion of normies and tourists. The LOVE that fuels the Otaku Spirit shall be upheld and liberate our sovereignty and culture."
+    imageUrl="waifu-love.webp"
+  />
+</Base>

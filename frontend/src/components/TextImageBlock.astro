@@ -1,0 +1,19 @@
+---
+interface Props {
+  text: string;
+  imageUrl?: string;
+  centeredImage?: { src: string; width?: string };
+}
+
+const { text, imageUrl, centeredImage } = Astro.props;
+---
+
+<section class="text-image-block">
+  {imageUrl && <img src={`/${imageUrl}`} alt="" />}
+  <Fragment set:html={text} />
+  {centeredImage && (
+    <center>
+      <img src={`/${centeredImage.src}`} style={`width: ${centeredImage.width || '300px'}; height: auto;`} alt="" />
+    </center>
+  )}
+</section>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  items: Array<{ href: string; src: string; alt?: string }>;
+}
+
+const { items } = Astro.props;
+---
+
+<div class="image-grid">
+  {items.map((item) => (
+    <a href={item.href}>
+      <img src={item.src} alt={item.alt || ''} />
+    </a>
+  ))}
+</div>

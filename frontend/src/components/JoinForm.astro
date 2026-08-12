@@ -1,0 +1,128 @@
+---
+interface Props {
+  turnstileSiteKey: string;
+  apiBaseUrl: string;
+}
+
+const { turnstileSiteKey, apiBaseUrl } = Astro.props;
+---
+
+<main class="form-page">
+  <div class="form-card">
+    <h1 class="form-title">JOIN US</h1>
+    <p class="form-subtitle">
+      Become a part of the Moefront.<br /><br />
+      Use an email address that does not reveal personal information<br /><br />
+      Please check your email regularly for an admittance email.<br />
+      The email may be categorized as spam, so please check your spam inbox as well.
+    </p>
+
+    <div id="form-error" class="error-message" style="display:none;"></div>
+    <div id="form-success" class="success-message" style="display:none;">
+      Your application has been submitted successfully!
+    </div>
+
+    <form id="join-form">
+      <div class="form-group">
+        <label for="email">Email<span class="required">*</span></label>
+        <input type="email" id="email" name="email" required />
+      </div>
+
+      <div class="form-group">
+        <label>Mediums you engage with<span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="checkbox" name="engaged_medias" value="anime" />
+            <span>Anime</span>
+          </label>
+          <label class="radio-option">
+            <input type="checkbox" name="engaged_medias" value="ln" />
+            <span>Light Novels</span>
+          </label>
+          <label class="radio-option">
+            <input type="checkbox" name="engaged_medias" value="vn" />
+            <span>Visual Novels</span>
+          </label>
+          <label class="radio-option">
+            <input type="checkbox" name="engaged_medias" value="manga" />
+            <span>Manga</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>(Approximate) duration you have been engaging with these mediums<span class="required">*</span></label>
+        <textarea id="consumption_duration" name="consumption_duration" rows="5" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="join_reason">Why do you want to join?<span class="required">*</span></label>
+        <textarea id="join_reason" name="join_reason" rows="5" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="where_from">Where did you join from? (Twitter/X, real life, Google, etc)<span class="required">*</span></label>
+        <input type="text" id="where_from" name="where_from" required />
+      </div>
+
+      <div class="form-group">
+        <label for="questions">Questions?</label>
+        <textarea id="questions" name="questions" rows="5"></textarea>
+      </div>
+
+      <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+
+      <button type="submit" class="submit-btn">SUBMIT</button>
+    </form>
+  </div>
+</main>
+
+<script>
+  import { submitJoin } from '../lib/api.js';
+
+  const form = document.getElementById('join-form');
+  const errorEl = document.getElementById('form-error');
+  const successEl = document.getElementById('form-success');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.style.display = 'none';
+    successEl.style.display = 'none';
+
+    const formData = new FormData(form);
+    const turnstileToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
+
+    if (!turnstileToken) {
+      errorEl.textContent = 'Please complete the verification challenge';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    const medias = formData.getAll('engaged_medias');
+    if (medias.length === 0) {
+      errorEl.textContent = 'Please select at least one medium';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    const payload = {
+      email: formData.get('email'),
+      mediums: medias.join(', '),
+      duration: formData.get('consumption_duration'),
+      join_reason: formData.get('join_reason'),
+      questions: formData.get('questions') || '',
+      origin: formData.get('where_from'),
+      turnstile_token: turnstileToken,
+    };
+
+    try {
+      await submitJoin(payload);
+      form.reset();
+      if (typeof turnstile !== 'undefined') turnstile.reset();
+      successEl.style.display = 'block';
+    } catch (err) {
+      errorEl.textContent = err.message || 'Join submission failed: unknown error';
+      errorEl.style.display = 'block';
+    }
+  });
+</script>

@@ -1,0 +1,25 @@
+---
+interface Props {
+  title?: string;
+  videoIds: string[];
+}
+
+const { title = 'FEATURED VIDEOS', videoIds } = Astro.props;
+---
+
+<section class="video-section">
+  <h2 style="color: #1F3563;">{title}</h2>
+  <div class="video-grid">
+    {videoIds.map((id) => (
+      <div class="video-wrapper">
+        <iframe
+          src={`https://www.youtube.com/embed/${id}`}
+          title="YouTube video"
+          frameborder="0"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+    ))}
+  </div>
+</section>
