@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST, HTTP_429_TOO_MANY_REQUESTS
+from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST, HTTP_429_TOO_MANY_REQUESTS, HTTP_401_UNAUTHORIZED
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.pagination import PageNumberPagination
 from .serializers import MessageSerializer, BanSerializer, PosterSerializer, ApplicantSerializer
@@ -63,12 +63,15 @@ def posters_view(request: Request):
 
         return paginator.get_paginated_response(serializer.data)
     elif request.method == "POST":
-
+        if not (request.user.is_authenticated and request.user.is_staff):
+            return Response(data={"detail": "You are not allowed to access this resource."}, status=HTTP_401_UNAUTHORIZED)
         return create_poster(request)
 
 @api_view(["GET", "POST"])
 def applicants_view(request: Request):
     if request.method == "GET":
+        if not (request.user.is_authenticated and request.user.is_staff):
+            return Response(data={"detail": "You are not allowed to access this resource."}, status=HTTP_401_UNAUTHORIZED)
         applicants = Applicant.objects.all()
         paginator = PageNumberPagination()
         paginator.page_size = 25
