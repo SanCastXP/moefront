@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="MOEFRONT | ADMIN" activePage="">
+  <main class="form-page">
+    <div class="form-card">
+      <h1 class="form-title">ADMIN LOGIN</h1>
+      <p class="form-subtitle">
+        Restricted area. Authenticate to manage MoeFront.
+      </p>
+
+      <div id="form-error" class="error-message" style="display:none;"></div>
+      <div id="form-success" class="success-message" style="display:none;">
+        Logged in successfully.
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username<span class="required">*</span></label>
+          <input type="text" id="username" name="username" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password<span class="required">*</span></label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" class="submit-btn">LOGIN</button>
+      </form>
+
+      <div id="logged-in" style="display:none;">
+        <p>You are logged in as admin.</p>
+        <button id="logout-btn" class="submit-btn">LOGOUT</button>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { login, getStoredToken, storeToken, clearToken } from '../lib/api.js';
+
+  const form = document.getElementById('login-form');
+  const loggedInEl = document.getElementById('logged-in');
+  const errorEl = document.getElementById('form-error');
+  const successEl = document.getElementById('form-success');
+
+  function showLoggedIn() {
+    form.style.display = 'none';
+    loggedInEl.style.display = 'block';
+  }
+
+  // Already authenticated in a previous visit
+  if (getStoredToken()) {
+    showLoggedIn();
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.style.display = 'none';
+    successEl.style.display = 'none';
+
+    const username = form.elements.username.value.trim();
+    const password = form.elements.password.value;
+
+    if (!username || !password) {
+      errorEl.textContent = 'Please enter your username and password';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    try {
+      const token = await login(username, password);
+      storeToken(token);
+      successEl.style.display = 'block';
+      showLoggedIn();
+    } catch (err) {
+      errorEl.textContent = err.message || 'Login failed: unknown error';
+      errorEl.style.display = 'block';
+    }
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    clearToken();
+    form.reset();
+    form.style.display = 'block';
+    loggedInEl.style.display = 'none';
+    successEl.style.display = 'none';
+  });
+</script>

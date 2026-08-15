@@ -97,3 +97,71 @@ export async function submitJoin(data) {
 }
 
 export { API_BASE };
+
+/**
+ * Admin auth token storage (localStorage).
+ */
+const TOKEN_KEY = 'moefront_admin_token';
+
+/**
+ * Get the stored admin auth token, if any.
+ * @returns {string|null} auth token
+ */
+export function getStoredToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+/**
+ * Store the admin auth token.
+ * @param {string} token - auth token returned by the API
+ */
+export function storeToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+/**
+ * Clear the stored admin auth token.
+ */
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+/**
+ * Log in as admin and return the auth token.
+ * @param {string} username
+ * @param {string} password
+ * @returns {Promise<string>} auth token
+ */
+export async function login(username, password) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+  try {
+    const url = `${API_BASE}/api/token/`;
+    const res = await fetch(url, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(
+        errorData.detail ||
+        (errorData.non_field_errors && errorData.non_field_errors[0]) ||
+        `Login failed: ${res.status}`
+      );
+    }
+
+    const data = await res.json();
+    return data.token;
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Login failed: timeout');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
