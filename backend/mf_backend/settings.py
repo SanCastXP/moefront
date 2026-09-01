@@ -150,6 +150,14 @@ STORAGES = {
 # Media files (poster uploads) live under ./data so they survive container
 # recreation via the ./data volume.
 MEDIA_ROOT = BASE_DIR / 'data' / 'media'
+MEDIA_URL = "/media/"
+
+# The Astro SSG output is baked into the image at /app/frontend_dist and
+# served at the site root by WhiteNoise (immutable map built at startup).
+# WHITENOISE_INDEX_FILE makes /action/ resolve to /action/index.html and
+# / resolve to /index.html.
+WHITENOISE_ROOT = BASE_DIR / "frontend_dist"
+WHITENOISE_INDEX_FILE = True
 
 
 # Email

@@ -1,6 +1,11 @@
 services:
   backend:
-    build: .
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      args:
+        PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+        PUBLIC_TURNSTILE_SITE_KEY: ${PUBLIC_TURNSTILE_SITE_KEY:-1x00000000000000000000AA}
     container_name: moefront-backend
     ports:
       - "127.0.0.1:8000:8000"

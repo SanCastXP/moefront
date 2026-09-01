@@ -1,0 +1,26 @@
+# Docker build context is the repo ROOT (compose build.context: ..), so all
+# patterns match relative to the repository root. Never bake secrets or local
+# runtime data into the image.
+
+# Secrets and local env — never bake into the image
+**/.env
+
+# Local runtime data (SQLite, uploaded media) and collected static files
+data/
+staticfiles/
+db.sqlite3
+
+# Python build artifacts and virtualenvs
+**/__pycache__/
+*.py[codz]
+.venv/
+venv/
+
+# Frontend build artifacts and dependencies (the node stage reinstalls them)
+node_modules/
+dist/
+.astro/
+
+# VCS and docs
+.git
+DEPLOY.md

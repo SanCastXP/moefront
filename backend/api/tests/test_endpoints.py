@@ -7,9 +7,13 @@ Frontend-facing flows: messages GET/POST (+rate limit 429), posters GET/POST
 from datetime import timedelta
 from hashlib import sha256
 from io import BytesIO
+import shutil
+import tempfile
+from urllib.parse import urlparse
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.utils import timezone
 from PIL import Image
@@ -184,11 +188,64 @@ class PostersEndpointTest(APITestCase):
 
     @staticmethod
     def _png():
-        from django.core.files.uploadedfile import SimpleUploadedFile
-
         return SimpleUploadedFile(
             "poster.png", make_png_bytes(), content_type="image/png"
         )
+
+
+class MediaServingTest(APITestCase):
+    """Media URL + /media/ route contract (spec backend-deployment).
+
+    Poster image URLs must start with /media/ (MEDIA_URL), the route must
+    serve stored files with 200, and missing files must 404. Media root is
+    isolated to a temp dir so tests never touch the real ./data/media.
+    """
+
+    def setUp(self):
+        self._media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self._media_root, ignore_errors=True)
+        self._media_override = override_settings(MEDIA_ROOT=self._media_root)
+        self._media_override.enable()
+
+    def tearDown(self):
+        self._media_override.disable()
+        super().tearDown()
+
+    def _upload_poster(self):
+        user = User.objects.create_user(username="staff-media", password="pass12345")
+        user.is_staff = True
+        user.save()
+        client = APIClient()
+        client.force_authenticate(user=user)
+        return client.post(
+            "/api/posters/",
+            {
+                "image": SimpleUploadedFile(
+                    "poster.png", make_png_bytes(), content_type="image/png"
+                ),
+                "alt_text": "media test",
+            },
+            format="multipart",
+        )
+
+    def test_media_route_serves_uploaded_poster(self):
+        uploaded = self._upload_poster()
+        self.assertEqual(uploaded.status_code, 201)
+        path = urlparse(self.client.get("/api/posters/").json()["results"][0]["image"]).path
+        served = self.client.get(path)
+        self.assertEqual(served.status_code, 200)
+        self.assertEqual(served["Content-Type"], "image/png")
+
+    def test_media_route_missing_file_returns_404(self):
+        resp = self.client.get("/media/posters/does-not-exist.png")
+        self.assertEqual(resp.status_code, 404)
+
+    def test_poster_list_image_url_starts_with_media(self):
+        self._upload_poster()
+        listing = self.client.get("/api/posters/").json()
+        self.assertEqual(listing["count"], 1)
+        path = urlparse(listing["results"][0]["image"]).path
+        self.assertTrue(path.startswith("/media/"))
 
 
 class ApplicantsEndpointTest(APITestCase):

@@ -56,6 +56,22 @@ class EnvDrivenSettingsTest(SimpleTestCase):
             ["moefront.com", "api.moefront.com", "localhost"],
         )
 
+    @patch.dict(
+        os.environ,
+        {
+            **BASE_ENV,
+            "ALLOWED_HOSTS": "moefront.com,www.moefront.com,localhost,127.0.0.1",
+        },
+        clear=True,
+    )
+    def test_allowed_hosts_parses_prod_value_with_www(self):
+        importlib.reload(settings_module)
+        self.assertEqual(
+            settings_module.ALLOWED_HOSTS,
+            ["moefront.com", "www.moefront.com", "localhost", "127.0.0.1"],
+        )
+        self.assertNotIn("api.moefront.com", settings_module.ALLOWED_HOSTS)
+
     @patch.dict(os.environ, {**BASE_ENV, "DEBUG": "False"}, clear=True)
     def test_cors_prod_only_moefront(self):
         importlib.reload(settings_module)
@@ -97,6 +113,29 @@ class CorsEnforcementTest(TestCase):
         self.assertEqual(
             resp.headers.get("Access-Control-Allow-Origin"), "http://localhost:5173"
         )
+
+
+class AllowedHostsHttpTest(TestCase):
+    """Host validation against the production ALLOWED_HOSTS set (spec
+    backend-deployment): moefront.com + www.moefront.com accepted,
+    api.moefront.com rejected with 400."""
+
+    PROD_HOSTS = ["moefront.com", "www.moefront.com", "localhost", "127.0.0.1"]
+
+    @override_settings(ALLOWED_HOSTS=PROD_HOSTS)
+    def test_host_moefront_com_allowed(self):
+        resp = self.client.get("/api/messages/", HTTP_HOST="moefront.com")
+        self.assertEqual(resp.status_code, 200)
+
+    @override_settings(ALLOWED_HOSTS=PROD_HOSTS)
+    def test_host_www_moefront_com_allowed(self):
+        resp = self.client.get("/api/messages/", HTTP_HOST="www.moefront.com")
+        self.assertEqual(resp.status_code, 200)
+
+    @override_settings(ALLOWED_HOSTS=PROD_HOSTS)
+    def test_host_api_moefront_com_rejected(self):
+        resp = self.client.get("/api/messages/", HTTP_HOST="api.moefront.com")
+        self.assertEqual(resp.status_code, 400)
 
 
 class WhiteNoiseConfigTest(SimpleTestCase):
