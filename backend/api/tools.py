@@ -2,6 +2,7 @@ from hashlib import sha256
 from typing import Any
 
 from django.db import transaction
+from django.utils import timezone
 from ipware import get_client_ip
 from rest_framework.response import Response
 from rest_framework.request import Request
@@ -10,16 +11,20 @@ from django.conf import settings
 from django.core.cache import cache
 
 from .serializers import MessageSerializer, BanSerializer, PosterSerializer, ApplicantSerializer
+from .models import Ban
 
 def fetch_ip(request):
     ip, _ = get_client_ip(request,
                           request_header_order=[
                               'HTTP_CF_CONNECTING_IP',
-                              'HtTP_TRUE_CLIENT_IP',
+                              'HTTP_TRUE_CLIENT_IP',
                               'HTTP_X_FORWARDED_FOR',
                               'REMOTE_ADDR'
                           ])
     return ip
+
+def is_banned(ip) -> bool:
+    return bool(ip) and Ban.objects.filter(ip=ip, until__gt=timezone.now()).exists()
 
 # ugly repetitive code again
 
@@ -58,12 +63,12 @@ def create_poster(request: Request):
         serializer.save()
     return Response({"message": "Poster succesfully created"}, status=HTTP_201_CREATED)
 
-def get_tripcode(value: str):
-    if value:
-        if settings.TRIPCODE_BYPASS is not None:
-            if str(settings.TRIPCODE_BYPASS) in value:
-                return value.split('##')[1]
-    return sha256(value.encode("ascii")).hexdigest()[:8] if value and len(value) > 0 else value
+def get_tripcode(value: str) -> str:
+    value = value or ""
+    bypass = getattr(settings, "TRIPCODE_BYPASS", "") or ""
+    if bypass and "##" in value:
+        return value.split("##", 1)[1]
+    return sha256(value.encode("ascii")).hexdigest()[:8] if value else ""
 
 def is_cached(key: str) -> bool:
     if cache.get(key) is not None:

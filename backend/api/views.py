@@ -2,12 +2,12 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST, HTTP_429_TOO_MANY_REQUESTS, HTTP_401_UNAUTHORIZED
+from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST, HTTP_429_TOO_MANY_REQUESTS, HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.pagination import PageNumberPagination
 from .serializers import MessageSerializer, BanSerializer, PosterSerializer, ApplicantSerializer
 from .models import Message, Ban, Poster, Applicant
-from .tools import create_message, create_ban, create_poster, create_applicant, is_cached, cache_item, fetch_ip
+from .tools import create_message, create_ban, create_poster, create_applicant, is_cached, cache_item, fetch_ip, is_banned
 
 # Create your views here.
 
@@ -28,6 +28,8 @@ def messages_view(request: Request):
         return paginator.get_paginated_response(serializer.data)
     elif request.method == "POST":
         ip = fetch_ip(request)
+        if is_banned(ip):
+            return Response(data={"detail": "You are banned from posting."}, status=HTTP_403_FORBIDDEN)
         if not is_cached(ip):
             cache_item(ip, True, 5)
             return create_message(request)
