@@ -31,5 +31,5 @@ class PosterSerializer(serializers.ModelSerializer):
 class ApplicantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Applicant
-        fields = ["email", "mediums", "duration", "join_reason", "origin", "questions", "created_at"]
-        read_only = ["ip", "created_at"]
+        fields = ["ip", "email", "mediums", "duration", "join_reason", "origin", "questions", "created_at"]
+        read_only_fields = ["ip", "created_at"]

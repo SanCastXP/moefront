@@ -3,7 +3,7 @@ from django.db import models
 class Message(models.Model):
     ip = models.GenericIPAddressField()
     name = models.CharField(max_length=256, default='Anonymous')
-    tripcode = models.CharField(blank=True, null=True)
+    tripcode = models.CharField(max_length=8, blank=True, null=True)
     content = models.TextField(max_length=2500)
     created_at = models.DateTimeField(auto_now_add=True) 
 
