@@ -12,6 +12,7 @@ from django.core.cache import cache
 
 from .serializers import MessageSerializer, BanSerializer, PosterSerializer, ApplicantSerializer
 from .models import Ban
+from .turnstile import verify_turnstile
 
 def fetch_ip(request):
     ip, _ = get_client_ip(request,
@@ -40,6 +41,11 @@ def create_message(request: Request):
 
 def create_applicant(request: Request):
     ip = fetch_ip(request)
+    secret = getattr(settings, "TURNSTILE_SECRET_KEY", "") or ""
+    if secret:
+        token = request.data.get("turnstile_token", "")
+        if not token or not verify_turnstile(token, secret, remote_ip=ip):
+            return Response({"detail": "Invalid or missing Turnstile token."}, status=HTTP_400_BAD_REQUEST)
     serializer = ApplicantSerializer(data=request.data)
     if not serializer.is_valid():
         return Response(serializer.errors, status=HTTP_400_BAD_REQUEST)
