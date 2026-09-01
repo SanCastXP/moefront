@@ -5,10 +5,12 @@ Frontend-facing flows: messages GET/POST (+rate limit 429), posters GET/POST
 """
 
 from datetime import timedelta
+from hashlib import sha256
 from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.test import override_settings
 from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APITestCase
@@ -90,6 +92,65 @@ class MessagesEndpointTest(APITestCase):
         user.is_staff = True
         user.save()
         return user
+
+
+class MessagesTripcodeHttpTest(APITestCase):
+    """HTTP-layer coverage for the tripcode flow (spec api-messages).
+
+    Regression guard: the serializer must validate the PROCESSED tripcode
+    (bypass segment or 8-char hash), never the raw submitted value, so raw
+    values longer than max_length=8 must still POST 201.
+    """
+
+    def setUp(self):
+        cache.clear()
+
+    @override_settings(TRIPCODE_BYPASS="x")
+    def test_bypass_separator_posts_201_and_stores_segment(self):
+        resp = self.client.post(
+            "/api/messages/",
+            {"name": "tester", "tripcode": "name##pass", "content": "hello"},
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(Message.objects.latest("id").tripcode, "pass")
+
+    @override_settings(TRIPCODE_BYPASS="x")
+    def test_no_separator_posts_201_and_stores_hash(self):
+        resp = self.client.post(
+            "/api/messages/",
+            {"name": "tester", "tripcode": "name", "content": "hello"},
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(
+            Message.objects.latest("id").tripcode,
+            sha256(b"name").hexdigest()[:8],
+        )
+
+    @override_settings(TRIPCODE_BYPASS="x")
+    def test_long_raw_value_without_separator_posts_201_and_stores_hash(self):
+        raw = "a-very-long-raw-value-without-separator"
+        resp = self.client.post(
+            "/api/messages/",
+            {"name": "tester", "tripcode": raw, "content": "hello"},
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(
+            Message.objects.latest("id").tripcode,
+            sha256(raw.encode("ascii")).hexdigest()[:8],
+        )
+
+    @override_settings(TRIPCODE_BYPASS="x")
+    def test_no_tripcode_posts_201_and_stores_empty(self):
+        resp = self.client.post(
+            "/api/messages/",
+            {"name": "tester", "content": "hello"},
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(Message.objects.latest("id").tripcode, "")
 
 
 class PostersEndpointTest(APITestCase):

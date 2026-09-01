@@ -31,8 +31,10 @@ def is_banned(ip) -> bool:
 
 def create_message(request: Request):
     ip = fetch_ip(request)
-    tripcode = get_tripcode(request.data.get("tripcode"))
-    serializer = MessageSerializer(data=request.data)
+    data = request.data.copy()
+    tripcode = get_tripcode(data.get("tripcode"))
+    data["tripcode"] = tripcode
+    serializer = MessageSerializer(data=data)
     if not serializer.is_valid():
         return Response(serializer.errors, status=HTTP_400_BAD_REQUEST)
     with transaction.atomic():
