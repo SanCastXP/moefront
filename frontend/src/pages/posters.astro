@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import LoadingState from '../components/LoadingState.astro';
 ---
 
-<Base title="MOEFRONT | POSTERS" activePage="">
+<Base title="MOEFRONT | POSTERS" activePage="posters">
   <div class="submissions-page">
     <h1>POSTERS</h1>
     <p class="submissions-count" id="posters-count"></p>
@@ -20,8 +20,6 @@ import LoadingState from '../components/LoadingState.astro';
 
 <script>
   import { getPosters } from '../lib/api.js';
-
-  const PAGE_SIZE = 20;
 
   function getPageFromURL() {
     const params = new URL(window.location.href).searchParams;
@@ -53,7 +51,6 @@ import LoadingState from '../components/LoadingState.astro';
       // Handle both paginated ({ count, results }) and plain array responses
       const posters = Array.isArray(data) ? data : (data.results || []);
       const totalCount = Array.isArray(data) ? data.length : (data.count || 0);
-      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
       if (!posters.length) {
         container.innerHTML = '<p class="no-submissions">No posters yet.</p>';
@@ -75,12 +72,13 @@ import LoadingState from '../components/LoadingState.astro';
         container.appendChild(link);
       });
 
-      // Show pagination when more than one page exists
-      if (totalPages > 1) {
+      // Pagination is driven by the DRF paginated response: next/previous are
+      // absolute page URLs (or null on the first/last page).
+      if (data.next || data.previous) {
         paginationEl.style.display = 'flex';
-        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
-        prevBtn.disabled = currentPage <= 1;
-        nextBtn.disabled = currentPage >= totalPages;
+        pageInfo.textContent = `Page ${currentPage}`;
+        prevBtn.disabled = !data.previous;
+        nextBtn.disabled = !data.next;
       }
     } catch (err) {
       container.innerHTML = `

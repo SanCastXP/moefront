@@ -3,7 +3,7 @@
  * Consumes the external Django REST API.
  */
 
-const API_BASE = import.meta.env.PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE = import.meta.env.PUBLIC_API_URL || '';
 const API_TIMEOUT_MS = 10000;
 
 /**

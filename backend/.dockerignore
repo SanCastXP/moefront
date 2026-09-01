@@ -1,9 +1,0 @@
-.env
-data/
-staticfiles/
-.venv/
-venv/
-**/__pycache__/
-*.py[codz]
-db.sqlite3
-DEPLOY.md
