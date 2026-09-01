@@ -5,3 +5,8 @@
 db.sqlite3
 .env
 venv/
+.venv/
+
+# Local runtime data (SQLite db, uploaded media) and collected static files
+data/
+staticfiles/
