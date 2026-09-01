@@ -20,7 +20,9 @@ from django.urls import path, include, re_path
 from django.views.static import serve as django_static_serve
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # Django admin moved to /manage/ because the baked Astro frontend owns
+    # /admin/ (frontend/src/pages/admin.astro) via WhiteNoise root serving.
+    path('manage/', admin.site.urls),
     path('api/', include("api.urls")),
     # Dynamic media (poster uploads). Served by Django's static.serve so the
     # file map is read from disk per request — always fresh, even for files
