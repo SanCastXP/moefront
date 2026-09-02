@@ -36,6 +36,20 @@ ALLOWED_HOSTS = [
     h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 ]
 
+# The Cloudflare tunnel terminates HTTPS and forwards plain HTTP to the
+# container, so Django must trust the forwarded protocol to keep request
+# scheme and CSRF origin checks correct (otherwise admin login 403s).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Explicitly trust our production origins for the CSRF Origin check.
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS", "https://moefront.com,https://www.moefront.com"
+    ).split(",")
+    if o.strip()
+]
+
 
 # Application definition
 
