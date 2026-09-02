@@ -14,8 +14,8 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build   # → /frontend/dist
 
-# Stage 2 — Django backend + baked frontend dist.
-FROM python:3.11-slim
+# Stage 2 — Django backend + baked frontend dist. Django 6.1 requires Python >= 3.12.
+FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
